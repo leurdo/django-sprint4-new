@@ -2,19 +2,17 @@ from django.db import models
 from django.utils import timezone
 
 
+def published_conditions():
+    return models.Q(
+        is_published=True,
+        pub_date__lte=timezone.now(),
+        category__is_published=True,
+    )
+
+
 class PostQuerySet(models.QuerySet):
-
-    def visible(self, user=None):
-        conditions = models.Q(
-            is_published=True,
-            pub_date__lte=timezone.now(),
-            category__is_published=True,
-        )
-
-        if user is not None and user.is_authenticated:
-            conditions |= models.Q(author=user)
-
-        return self.filter(conditions)
+    def visible(self):
+        return self.filter(published_conditions())
 
     def with_details(self):
         return self.select_related(
@@ -27,6 +25,5 @@ class PostQuerySet(models.QuerySet):
 
 
 class PublishedPostManager(models.Manager.from_queryset(PostQuerySet)):
-
     def get_queryset(self):
         return super().get_queryset().visible()

@@ -1,66 +1,40 @@
-from django.shortcuts import get_object_or_404, render
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views.generic import CreateView, DeleteView, UpdateView
-from django.core.paginator import Paginator
+from django.db.models import Q
 
 from .forms import CommentForm, PostForm
-from .mixins import PostAuthorMixin, CommentMixin
-
-from blogicum.constants import POSTS_BY_PAGE
+from .mixins import CommentMixin, PostAuthorMixin
 from .models import Category, Comment, Post
-
+from .utils import get_visible_posts, paginate
+from .managers import published_conditions
 
 User = get_user_model()
-
-
-def paginate(request, queryset):
-    paginator = Paginator(
-        queryset.with_details(),
-        POSTS_BY_PAGE,
-    )
-    return paginator.get_page(request.GET.get('page'))
 
 
 def profile(request, username):
     profile_user = get_object_or_404(User, username=username)
 
-    if request.user == profile_user:
-        post_list = profile_user.posts.all()
-    else:
-        post_list = profile_user.posts(manager='published').all()
+    posts = profile_user.posts.filter(
+        Q(author__username=request.user.username)
+        | published_conditions()
+    ).with_details()
 
     context = {
         'profile': profile_user,
-        'page_obj': paginate(request, post_list),
+        'page_obj': paginate(request, posts),
     }
     return render(request, 'blog/profile.html', context)
 
 
-class ProfileUpdateView(LoginRequiredMixin, UpdateView):
-    model = User
-    template_name = 'blog/user.html'
-    fields = (
-        'first_name',
-        'last_name',
-        'username',
-        'email',
-    )
-
-    def get_object(self, queryset=None):
-        return self.request.user
-
-    def get_success_url(self):
-        return reverse(
-            'blog:profile',
-            kwargs={'username': self.object.username},
-        )
-
-
 def index(request):
     context = {
-        'page_obj': paginate(request, Post.published.all()),
+        'page_obj': paginate(
+            request,
+            Post.published.with_details(),
+        ),
     }
     return render(request, 'blog/index.html', context)
 
@@ -75,7 +49,7 @@ def category_posts(request, category_slug):
         'category': category,
         'page_obj': paginate(
             request,
-            category.posts(manager='published').all(),
+            category.posts(manager='published').with_details(),
         ),
     }
     return render(request, 'blog/category.html', context)
@@ -83,7 +57,7 @@ def category_posts(request, category_slug):
 
 def post_detail(request, post_id):
     post = get_object_or_404(
-        Post.objects.visible(request.user).with_details(),
+        get_visible_posts(request.user).with_details(),
         pk=post_id,
     )
     context = {
@@ -150,7 +124,7 @@ class CommentCreateView(LoginRequiredMixin, CreateView):
 
     def get_post(self):
         return get_object_or_404(
-            Post.objects.visible(self.request.user),
+            get_visible_posts(self.request.user),
             pk=self.kwargs['post_id'],
         )
 

@@ -1,11 +1,8 @@
-from functools import cache
-
 import torch
+from functools import cache
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from core.constants import TOXICITY_THRESHOLD
-
-MODEL_NAME = 'cointegrated/rubert-tiny-toxicity'
+from core.constants import MODEL_NAME, TOXICITY_THRESHOLD
 
 
 @cache

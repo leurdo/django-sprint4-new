@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.db import models
 from django.utils.text import Truncator
 
-from blogicum.constants import MAX_LENGTH, STR_MAX_LENGTH
+from core.constants import MAX_LENGTH, STR_MAX_LENGTH
 from .managers import PostQuerySet, PublishedPostManager
 
 User = get_user_model()

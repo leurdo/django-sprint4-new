@@ -1,13 +1,11 @@
 from django import forms
 
 from core.constants import MODERATION_ERROR
-
 from .models import Comment, Post
 from .moderation import is_toxic
 
 
 class PostForm(forms.ModelForm):
-
     class Meta:
         model = Post
         fields = (
@@ -27,7 +25,6 @@ class PostForm(forms.ModelForm):
 
 
 class CommentForm(forms.ModelForm):
-
     class Meta:
         model = Comment
         fields = ('text',)

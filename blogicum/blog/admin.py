@@ -1,7 +1,7 @@
 from django.contrib import admin
 
+from core.constants import ADMIN_LIST_PER_PAGE
 from .models import Category, Comment, Location, Post
-from blogicum.constants import ADMIN_LIST_PER_PAGE
 
 
 class PublishedModelAdmin(admin.ModelAdmin):
