@@ -144,4 +144,4 @@ class Comment(models.Model):
         ordering = ('created_at',)
 
     def __str__(self):
-        return self.text[:STR_MAX_LENGTH]
+        return Truncator(self.text).chars(STR_MAX_LENGTH)

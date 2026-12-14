@@ -1,5 +1,6 @@
-import torch
 from functools import cache
+
+import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from core.constants import MODEL_NAME, TOXICITY_THRESHOLD
